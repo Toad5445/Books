@@ -233,10 +233,46 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/pc/cancel":
             w.cancel(str(body.get("id")))
             return self._json(200, {"ok": True})
+        if path == "/api/pc/tts":
+            return self._tts(body)
         if path == "/api/pc/voice-samples":
             w.ensure_voice_samples(force=True)
             return self._json(200, {"ok": True})
         return self._json(404, {"error": "not found"})
+
+    def _tts(self, body):
+        """Voice-over: read typed text aloud and return it as a WAV file."""
+        import io
+        import wave
+
+        import numpy as np
+
+        from synth import SAMPLE_RATE, VOICES
+
+        text = str(body.get("text") or "").strip()
+        voice = body.get("voice") if body.get("voice") in VOICES else "af_heart"
+        speed = min(2.0, max(0.5, float(body.get("speed") or 1)))
+        if not text:
+            return self._json(400, {"error": "Type something to read first."})
+        if len(text) > 50000:
+            return self._json(400, {"error": "That's too long for one go. Split it into parts under 50,000 characters."})
+        try:
+            engine = WORKER._load_engine()
+        except Exception as e:
+            return self._json(500, {"error": f"The voice engine didn't start: {e}"})
+        pieces = []
+        gap = np.zeros(int(0.45 * SAMPLE_RATE), np.float32)  # pause between paragraphs
+        for para in [p.strip() for p in text.splitlines() if p.strip()]:
+            audio, _ = engine.speak(para, voice, speed)
+            pieces += [audio, gap]
+        pcm = (np.clip(np.concatenate(pieces[:-1] or [gap]), -1, 1) * 32767).astype("<i2")
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SAMPLE_RATE)
+            w.writeframes(pcm.tobytes())
+        return self._send(200, buf.getvalue(), "audio/wav")
 
     def _static(self, path):
         if not self._host_ok():

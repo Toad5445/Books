@@ -65,14 +65,24 @@ export async function playText(voice, text, onStatus) {
   await play(blob, key);
 }
 
-function generate(voice, text, onStatus = () => {}) {
+/** Raw audio (Float32Array + sample rate) made on the phone, for voice-overs. */
+export function synthesizeRaw(voice, text, speed, onStatus) {
+  return generate(voice, text, onStatus, { speed, raw: true });
+}
+
+function generate(voice, text, onStatus = () => {}, { speed = 1, raw = false } = {}) {
   const ck = voice + '|' + text;
-  if (cache.has(ck)) return Promise.resolve(cache.get(ck));
+  if (!raw && cache.has(ck)) return Promise.resolve(cache.get(ck));
   worker ??= new Worker(new URL('./preview-worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     const p = pending.get(data.id);
     if (!p) return;
-    if (data.status === 'done') { pending.delete(data.id); cache.set(p.ck, data.blob); p.resolve(data.blob); }
+    if (data.status === 'done') {
+      pending.delete(data.id);
+      if (data.audio) return p.resolve({ audio: data.audio, sr: data.sr });
+      cache.set(p.ck, data.blob);
+      p.resolve(data.blob);
+    }
     else if (data.status === 'error') { pending.delete(data.id); p.reject(new Error(data.message)); }
     else p.onStatus(data);
   };
@@ -84,6 +94,6 @@ function generate(voice, text, onStatus = () => {}) {
   return new Promise((resolve, reject) => {
     const id = ++seq;
     pending.set(id, { resolve, reject, onStatus, ck });
-    worker.postMessage({ id, text, voice });
+    worker.postMessage({ id, text, voice, speed, raw });
   });
 }

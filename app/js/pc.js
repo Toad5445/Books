@@ -37,6 +37,16 @@ export const pc = {
   convert: (ids) => call('POST', '/api/pc/convert', { ids }),
   cancel: (id) => call('POST', '/api/pc/cancel', { id }),
   voiceSamples: () => call('POST', '/api/pc/voice-samples', {}),
+  /** Voice-over: the PC reads the text and returns a WAV file. */
+  async tts(text, voice, speed) {
+    const res = await fetch('/api/pc/tts', {
+      method: 'POST',
+      headers: { 'X-Books': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice, speed }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Converter error ${res.status}`);
+    return res.arrayBuffer();
+  },
 
   job(id) { return this.status?.jobs?.[id] || null; },
 

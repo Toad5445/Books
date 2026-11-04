@@ -35,12 +35,12 @@ class Engine:
         }
         self.lock = threading.Lock()
 
-    def speak(self, text: str, voice: str) -> tuple[np.ndarray, list[tuple[str, float, float]]]:
+    def speak(self, text: str, voice: str, speed: float = 1.0) -> tuple[np.ndarray, list[tuple[str, float, float]]]:
         """Returns float32 mono audio and (token, start, end) timings in seconds."""
         pipeline = self.pipelines["b" if voice.startswith("b") else "a"]
         chunks, tokens, offset = [], [], 0.0
         with self.lock:
-            for result in pipeline(text, voice=voice, speed=1, split_pattern=None):
+            for result in pipeline(text, voice=voice, speed=speed, split_pattern=None):
                 if result.audio is None:
                     continue
                 audio = result.audio.detach().cpu().numpy().astype(np.float32)

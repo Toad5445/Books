@@ -21,6 +21,7 @@ export function renderShelf(root) {
       h('h1', {}, 'Library'),
       h('button', { class: 'icon-btn', 'aria-label': 'Refresh', onclick: () => library.refresh() },
         svg(library.syncing ? icons.spinner.replace('<svg', '<svg style="animation:spin 1s linear infinite"') : icons.refresh)),
+      h('a', { class: 'icon-btn', href: 'voiceover.html', 'aria-label': 'Voice-over' }, svg(icons.voice)),
       h('button', { class: 'icon-btn', 'aria-label': 'Settings', onclick: openSettings }, svg(icons.settings)),
     );
 

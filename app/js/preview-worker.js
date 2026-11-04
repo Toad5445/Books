@@ -15,14 +15,15 @@ function load(post) {
 }
 
 self.onmessage = async ({ data }) => {
-  const { id, text, voice } = data;
+  const { id, text, voice, speed = 1, raw = false } = data;
   const post = (msg) => self.postMessage({ id, ...msg });
   try {
     post({ status: 'loading', progress: 0 });
     const tts = await load(post);
     post({ status: 'generating' });
-    const audio = await tts.generate(text, { voice });
-    post({ status: 'done', blob: audio.toBlob() });
+    const audio = await tts.generate(text, { voice, speed });
+    if (raw) self.postMessage({ id, status: 'done', audio: audio.audio, sr: audio.sampling_rate }, [audio.audio.buffer]);
+    else post({ status: 'done', blob: audio.toBlob() });
   } catch (e) {
     post({ status: 'error', message: String(e?.message || e) });
   }
