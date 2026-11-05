@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Background Remover</title>
+  <link rel="stylesheet" href="app.css">
+  <script>
+    // pick the theme before first paint, so dark mode never flashes white
+    (function () {
+      var pref = new URLSearchParams(location.search).get('theme') || 'auto';
+      var dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.pref = pref;
+    })();
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3l1.4 1.6H13c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-out" viewBox="0 0 16 16"><path d="M6 3.5H3.5v9h9V10M9 3.5h3.5V7M12.3 3.7 7.2 8.8"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <div class="brand">
+      <img src="../icons/wand.png" alt="" class="brand-mark" id="brand-mark">
+      <span class="brand-name">Background Remover</span>
+    </div>
+    <div class="bar-right">
+      <div class="seg seg-icons" role="radiogroup" aria-label="Appearance" id="theme-seg">
+        <button role="radio" data-theme-pref="light" title="Light"><svg><use href="#i-sun"/></svg></button>
+        <button role="radio" data-theme-pref="dark" title="Dark"><svg><use href="#i-moon"/></svg></button>
+        <button role="radio" data-theme-pref="auto" title="Match Windows"><svg><use href="#i-auto"/></svg></button>
+      </div>
+      <button class="icon-btn" id="menu-btn" title="More" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-dots"/></svg></button>
+    </div>
+
+    <div class="pop" id="menu" hidden>
+      <div class="pop-label">App icon</div>
+      <div class="icon-pick" id="icon-pick"></div>
+      <div class="pop-sep"></div>
+      <button class="pop-item" id="open-log">Open log file</button>
+      <div class="pop-note">Updates install automatically when the app opens.</div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" tabindex="-1">
+    <!-- empty -->
+    <div class="empty" id="empty">
+      <svg class="empty-art" viewBox="0 0 120 84" aria-hidden="true">
+        <rect x="6" y="10" width="76" height="62" rx="6" class="art-back"/>
+        <path d="M6 58l20-18 14 12 12-10 30 24" class="art-line"/>
+        <rect x="38" y="4" width="76" height="62" rx="6" class="art-front"/>
+        <circle cx="76" cy="26" r="9" class="art-head"/>
+        <path d="M58 66c0-11 8-19 18-19s18 8 18 19" class="art-head"/>
+      </svg>
+      <h1 class="empty-title">Drop a picture here</h1>
+      <p class="empty-sub">or <button class="link" id="browse">choose a file</button>, or paste with <kbd>Ctrl</kbd> <kbd>V</kbd></p>
+      <p class="formats">JPG · PNG · WEBP · BMP · TIFF</p>
+    </div>
+
+    <!-- picture -->
+    <div class="view" id="view" hidden>
+      <div class="frame" id="frame">
+        <img id="img-before" alt="Original picture" draggable="false">
+        <img id="img-after" alt="Background removed" draggable="false" hidden>
+        <div class="scan" id="scan" hidden></div>
+      </div>
+    </div>
+
+    <div class="stage-top" id="stage-top" hidden>
+      <div class="file-chip" id="file-chip"></div>
+      <div class="stage-actions">
+        <div class="seg seg-text" id="ba-seg" hidden role="radiogroup" aria-label="Show">
+          <button role="radio" data-show="before">Original</button>
+          <button role="radio" data-show="after">Result</button>
+        </div>
+        <button class="icon-btn on-stage" id="clear" title="Remove picture (Esc)"><svg><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+
+    <div class="drop-hint" id="drop-hint"><span>Release to open</span></div>
+  </main>
+
+  <div class="confirm" id="confirm" hidden>
+    <span id="confirm-text"></span>
+    <span class="confirm-actions">
+      <button class="btn ghost small" id="confirm-no">Cancel</button>
+      <button class="btn small" id="confirm-yes">Replace</button>
+    </span>
+  </div>
+
+  <section class="controls">
+    <label class="field">
+      <span class="label">File name</span>
+      <span class="input-wrap">
+        <input id="name" type="text" spellcheck="false" autocomplete="off" placeholder="Choose a picture first" disabled>
+        <span class="suffix">.png</span>
+      </span>
+    </label>
+    <div class="field">
+      <span class="label">Save to</span>
+      <button class="folder" id="folder" title="">
+        <svg><use href="#i-folder"/></svg>
+        <span class="folder-name" id="folder-name">Downloads</span>
+        <span class="folder-change">Change</span>
+      </button>
+    </div>
+    <button class="btn primary" id="go">
+      <span id="go-label">Choose a picture</span>
+      <kbd class="go-kbd" id="go-kbd" hidden>Enter</kbd>
+    </button>
+  </section>
+
+  <footer class="status">
+    <span class="status-left"><span class="dot" id="dot"></span><span id="status-text">Starting…</span></span>
+    <span class="status-right" id="status-right"></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

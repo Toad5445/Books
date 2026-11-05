@@ -1,4 +1,4 @@
-"""Remembers the save folder and icon between runs (in %APPDATA%\\BackgroundRemover)."""
+"""Remembers the save folder, icon and theme between runs (in %APPDATA%\\BackgroundRemover)."""
 
 from __future__ import annotations
 
@@ -28,6 +28,8 @@ def load() -> dict:
     if not data.get("save_dir") or not os.path.isdir(data["save_dir"]):
         data["save_dir"] = downloads_folder()
     data.setdefault("icon", "wand")
+    if data.get("theme") not in ("light", "dark", "auto"):
+        data["theme"] = "auto"
     return data
 
 

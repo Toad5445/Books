@@ -127,20 +127,22 @@ It uses the open-source [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) model
 
 **Use it**
 
-- Drop a picture on the window, or click the big box to choose one. Type a name (it defaults to `<original name>_nobg`) and press **Remove background** or Enter.
-- Pictures are saved to your **Downloads** folder. Click **Change…** to pick another folder; the app remembers it.
-- **Options → App icon** switches between three icons: magic wand (the default), cut-out person, and half-erased photo. A pinned taskbar icon may only change after you sign out and back in.
+- Drop a picture on the window, click the big box to choose one (or press **Ctrl+O**), or paste a copied picture with **Ctrl+V**.
+- Type a name (it defaults to `<original name>_nobg`) and press **Remove background** or Enter. When it's done, flip between **Original** and **Result** to compare.
+- Pictures are saved to your **Downloads** folder. Click the **Save to** box to pick another folder; the app remembers it.
+- The sun / moon / half-circle buttons at the top switch between light mode, dark mode and matching Windows.
+- The **⋯** menu switches the app icon: magic wand (the default), cut-out person, or half-erased photo. A pinned taskbar icon may only change after you sign out and back in.
 
 **Updates are automatic.** Each time it opens, the app fetches any changed files from this repo's `main` branch and shows **Restart now** when a new version is ready. Nothing to re-download.
 
-If it won't start, run **`debug.bat`** to see the error, or open **Options → Open log file**.
+If it won't start, run **`debug.bat`** to see the error, or open **⋯ → Open log file**.
 
 ## How it's built
 
 | Part | Where | What |
 |---|---|---|
 | `app/` | GitHub Pages | The installable web app (no build step). It talks to your library through the GitHub API. Uses pdf.js for the Page view and [kokoro-js](https://www.npmjs.com/package/kokoro-js) for on-phone previews. |
-| `background-remover/` | Your PC | The Background Remover app: `app.py` (window), `engine.py` (BiRefNet via rembg on onnxruntime-gpu), `updater.py` (self-update from GitHub), `shortcuts.py` (desktop/Start menu shortcuts and icons). |
+| `background-remover/` | Your PC | The Background Remover app: `ui/` (the interface, shown in a native window by pywebview), `app.py` (bridge between the interface and Python), `engine.py` (BiRefNet via rembg on onnxruntime-gpu), `updater.py` (self-update from GitHub), `shortcuts.py` (desktop/Start menu shortcuts and icons). |
 | `converter/` | Your PC | `server.py` (local web server and queue), `extract.py` (PDF/EPUB text, page positions, OCR with RapidOCR), `synth.py` (Kokoro and AAC audio), `convert.py` (the pipeline), `store.py` (library access). |
 
 The nature sounds in `app/sounds/` are generated from scratch by `tools/make_sounds.py`.
