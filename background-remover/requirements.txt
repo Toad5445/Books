@@ -1,0 +1,8 @@
+# onnxruntime-gpu 1.26 is the newest build for CUDA 12 (1.27+ needs CUDA 13 and a 580+ driver).
+# The [cuda,cudnn] extras install NVIDIA's CUDA libraries as pip packages, so there's
+# nothing else to install. Without a working NVIDIA card it falls back to the processor.
+onnxruntime-gpu[cuda,cudnn]==1.26.0
+rembg==2.0.86
+pillow>=12.1
+tkinterdnd2==0.7.0
+pywin32>=311; sys_platform == "win32"

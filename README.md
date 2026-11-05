@@ -113,11 +113,34 @@ While listening:
 - **A book shows "Problem":** tap **⋯** on it to see the error, then **Try again**.
 - **The phone says "Can't reach your library":** check the repo name (`Toad5445/books-library`) and that the key hasn't expired.
 
+## Background Remover (Windows app)
+
+A separate little PC app: drop a picture in (or click to choose one), give the result a name, and it saves a copy with the background removed as a transparent PNG.
+It uses the open-source [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) model through [rembg](https://github.com/danielgatis/rembg) and runs on your NVIDIA graphics card.
+
+**Install (once)**
+
+1. You need Python 3.12 (the same one the converter uses).
+2. Get the `background-remover` folder: on this repo's GitHub page, click **Code → Download ZIP**, unzip it, and copy the `background-remover` folder somewhere permanent, for example `Documents\Background Remover`.
+3. Double-click **`setup.bat`** in that folder. It downloads about 2.5 GB (GPU support and the 1 GB model) and puts a **Background Remover** shortcut on your desktop and in the Start menu.
+4. **Pin it to the taskbar:** right-click the desktop shortcut, choose **Show more options → Pin to taskbar**. (Or open the Start menu, right-click **Background Remover**, then **Pin to taskbar**.)
+
+**Use it**
+
+- Drop a picture on the window, or click the big box to choose one. Type a name (it defaults to `<original name>_nobg`) and press **Remove background** or Enter.
+- Pictures are saved to your **Downloads** folder. Click **Change…** to pick another folder; the app remembers it.
+- **Options → App icon** switches between three icons: cut-out person, magic wand, and half-erased photo. A pinned taskbar icon may only change after you sign out and back in.
+
+**Updates are automatic.** Each time it opens, the app fetches any changed files from this repo's `main` branch and shows **Restart now** when a new version is ready. Nothing to re-download.
+
+If it won't start, run **`debug.bat`** to see the error, or open **Options → Open log file**.
+
 ## How it's built
 
 | Part | Where | What |
 |---|---|---|
 | `app/` | GitHub Pages | The installable web app (no build step). It talks to your library through the GitHub API. Uses pdf.js for the Page view and [kokoro-js](https://www.npmjs.com/package/kokoro-js) for on-phone previews. |
+| `background-remover/` | Your PC | The Background Remover app: `app.py` (window), `engine.py` (BiRefNet via rembg on onnxruntime-gpu), `updater.py` (self-update from GitHub), `shortcuts.py` (desktop/Start menu shortcuts and icons). |
 | `converter/` | Your PC | `server.py` (local web server and queue), `extract.py` (PDF/EPUB text, page positions, OCR with RapidOCR), `synth.py` (Kokoro and AAC audio), `convert.py` (the pipeline), `store.py` (library access). |
 
 The nature sounds in `app/sounds/` are generated from scratch by `tools/make_sounds.py`.
