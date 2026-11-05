@@ -129,7 +129,7 @@ It uses the open-source [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) model
 
 - Drop a picture on the window, or click the big box to choose one. Type a name (it defaults to `<original name>_nobg`) and press **Remove background** or Enter.
 - Pictures are saved to your **Downloads** folder. Click **Change…** to pick another folder; the app remembers it.
-- **Options → App icon** switches between three icons: cut-out person, magic wand, and half-erased photo. A pinned taskbar icon may only change after you sign out and back in.
+- **Options → App icon** switches between three icons: magic wand (the default), cut-out person, and half-erased photo. A pinned taskbar icon may only change after you sign out and back in.
 
 **Updates are automatic.** Each time it opens, the app fetches any changed files from this repo's `main` branch and shows **Restart now** when a new version is ready. Nothing to re-download.
 

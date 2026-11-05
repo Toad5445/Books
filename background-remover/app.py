@@ -31,7 +31,7 @@ IMAGE_TYPES = [
     ("Pictures", "*.jpg *.jpeg *.png *.webp *.bmp *.tif *.tiff *.gif *.jfif"),
     ("All files", "*.*"),
 ]
-ICON_LABELS = {"cutout": "Cut-out person", "wand": "Magic wand", "photo": "Half-erased photo"}
+ICON_LABELS = {"wand": "Magic wand", "cutout": "Cut-out person", "photo": "Half-erased photo"}
 
 BG = "#f4f5f8"
 CARD = "#ffffff"

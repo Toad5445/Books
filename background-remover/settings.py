@@ -27,7 +27,7 @@ def load() -> dict:
         pass
     if not data.get("save_dir") or not os.path.isdir(data["save_dir"]):
         data["save_dir"] = downloads_folder()
-    data.setdefault("icon", "cutout")
+    data.setdefault("icon", "wand")
     return data
 
 

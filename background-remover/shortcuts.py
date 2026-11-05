@@ -14,7 +14,7 @@ import sys
 NAME = "Background Remover"
 APP_ID = "Toad5445.BackgroundRemover"
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICONS = ("cutout", "wand", "photo")
+ICONS = ("wand", "cutout", "photo")
 
 
 def icon_path(icon: str) -> str:
