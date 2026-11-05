@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Background Remover</title>
   <link rel="stylesheet" href="app.css">
+  <!-- theme.js is written by app.py at start-up with the saved light/dark choice -->
+  <script src="theme.js"></script>
   <script>
     // pick the theme before first paint, so dark mode never flashes white
     (function () {
-      var pref = new URLSearchParams(location.search).get('theme') || 'auto';
+      var pref = window.BGR_THEME || 'auto';
       var dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.dataset.pref = pref;

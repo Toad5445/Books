@@ -80,6 +80,15 @@ def system_dark() -> bool:
         return False
 
 
+def write_theme(pref: str) -> None:
+    """Hand the saved theme to the page before it draws (see ui/index.html)."""
+    try:
+        with open(os.path.join(HERE, "ui", "theme.js"), "w", encoding="utf-8") as f:
+            f.write(f"window.BGR_THEME = {json.dumps(pref)};\n")
+    except OSError:
+        pass
+
+
 class Api:
     """Everything the page can ask for. Names starting with _ stay private."""
 
@@ -255,6 +264,7 @@ class Api:
         if pref in ("light", "dark", "auto"):
             self._cfg["theme"] = pref
             settings.save(self._cfg)
+            write_theme(pref)
             self._title_bar()
 
     def set_icon(self, key: str) -> dict:
@@ -318,11 +328,13 @@ def main() -> None:
     from webview.dom import DOMEventHandler
 
     api = Api()
-    theme = api._cfg["theme"]
+    write_theme(api._cfg["theme"])
     page = os.path.join(HERE, "ui", "index.html")
     window = webview.create_window(
         "Background Remover",
-        url=pathlib.Path(page).as_uri() + f"?theme={theme}",  # file:// so ../icons resolves
+        # A plain file:// address: Windows treats "?..." after a file name as part of the
+        # name, so the theme is handed over in theme.js instead of the address.
+        url=pathlib.Path(page).as_uri(),
         js_api=api,
         width=900,
         height=700,
