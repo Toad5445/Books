@@ -1,6 +1,6 @@
 // Offline support: the app shell and libraries are cached so the app opens
 // (and downloaded books play) without a connection. GitHub API calls are never cached.
-const VERSION = 'books-v15';
+const VERSION = 'books-v16';
 const SHELL = [
   './', 'index.html', 'voiceover.html', 'js/voiceover.js', 'js/mp3.js', 'manifest.webmanifest', 'css/app.css',
   'js/main.js', 'js/ui.js', 'js/icons.js', 'js/db.js', 'js/settings.js', 'js/voices.js', 'js/github.js',

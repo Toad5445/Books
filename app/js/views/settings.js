@@ -72,7 +72,7 @@ export function openSettings({ focus } = {}) {
 
     const libSection = h('div', {},
       h('h3', {}, 'Library'),
-      h('p', { class: 'small muted', style: { margin: '0 0 6px' } }, 'Your private GitHub repo where the phone and PC swap books and audio. See the setup guide in the README for how to make one and its access key.'),
+      h('p', { class: 'small muted', style: { margin: '0 0 6px' } }, 'Your private GitHub repo where the phone and PC swap books and audio.'), h('p', { class: 'small muted', style: { margin: '0 0 6px' } }, 'Key expired? Make a new one at ', h('a', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, 'github.com/settings/personal-access-tokens'), ' (regenerate “Books app”), then paste it below.'),
       h('label', { class: 'field' }, h('span', {}, 'Repository'), repo),
       h('label', { class: 'field' }, h('span', {}, 'Access key (fine-grained token)'), token),
       saveBtn, libStatus,

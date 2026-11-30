@@ -34,7 +34,13 @@ export function renderShelf(root) {
     }
 
     if (library.error) {
-      parts.push(banner(icons.info, 'Can’t reach your library', library.error, false));
+      const keyProblem = /access key/i.test(library.error);
+      const b = banner(icons.info, keyProblem ? 'Your access key has stopped working' : 'Can’t reach your library',
+        keyProblem ? 'It has probably expired. Make a new one on GitHub, then paste it here. Your downloaded books still play.' : library.error, false);
+      if (keyProblem) {
+        b.append(h('button', { class: 'btn primary small', onclick: () => openSettings({ focus: 'library' }) }, 'Update key'));
+      }
+      parts.push(b);
     }
     if (pc.available) parts.push(pcBanner(books));
     else {
