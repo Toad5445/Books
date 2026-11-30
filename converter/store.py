@@ -61,6 +61,9 @@ class GitHubStore:
 
     def _json(self, method, path, **kw):
         r = self._req(method, path, **kw)
+        if r.status_code == 401:
+            raise StoreError("GitHub rejected this PC's access key (it may have expired). "
+                             "Paste your current key in Books Converter: Settings, Library.")
         if r.status_code not in (200, 201):
             raise StoreError(f"GitHub {method} {path} failed: {r.status_code} {r.text[:300]}")
         return r.json()

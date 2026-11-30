@@ -130,6 +130,53 @@ class AacWriter:
         self.container.close()
 
 
+class PcmWriter:
+    """Raw 16-bit audio on disk, so a long recording can be checkpointed and resumed."""
+
+    def __init__(self, path: str, keep_samples: int = 0):
+        import os
+
+        if keep_samples and os.path.exists(path):
+            self.f = open(path, "r+b")
+            self.f.truncate(keep_samples * 2)
+            self.f.seek(keep_samples * 2)
+            self.samples = keep_samples
+        else:
+            self.f = open(path, "wb")
+            self.samples = 0
+
+    @property
+    def seconds(self) -> float:
+        return self.samples / SAMPLE_RATE
+
+    def write(self, audio: np.ndarray) -> None:
+        if audio.dtype != np.int16:
+            audio = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
+        self.f.write(audio.astype("<i2").tobytes())
+        self.samples += len(audio)
+
+    def silence(self, seconds: float) -> None:
+        self.write(np.zeros(int(seconds * SAMPLE_RATE), np.int16))
+
+    def flush(self) -> None:
+        self.f.flush()
+
+    def close(self) -> None:
+        self.f.close()
+
+
+def encode_pcm(pcm_path: str, out_path: str) -> None:
+    """Encode a PcmWriter file into AAC .m4a, a few seconds at a time."""
+    writer = AacWriter(out_path)
+    with open(pcm_path, "rb") as f:
+        while True:
+            chunk = f.read(SAMPLE_RATE * 2 * 30)
+            if not chunk:
+                break
+            writer.write(np.frombuffer(chunk, dtype="<i2"))
+    writer.close()
+
+
 def copy_prefix(src_path: str, writer: AacWriter, seconds: float) -> None:
     """Decode the first `seconds` of an existing .m4a into the writer (used for re-voicing)."""
     import av

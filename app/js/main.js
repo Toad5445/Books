@@ -66,7 +66,15 @@ async function start() {
 
   window.addEventListener('hashchange', route);
   await route();
-  library.refresh();
+  await library.refresh();
+  // On the PC: the converter keeps its own copy of the access key. If this page's
+  // key works and the converter's is different (e.g. still the expired one), hand it over.
+  if (pc.available && library.configured() && !library.error) {
+    try {
+      const cfg = await pc.config();
+      if (cfg.token !== settings.get('token') || cfg.repo !== settings.get('repo')) await pc.saveConfig(settings.get('repo'), settings.get('token'));
+    } catch {}
+  }
 
   // Keep the shelf fresh: often while something is converting, rarely otherwise.
   let last = Date.now();

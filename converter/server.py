@@ -123,6 +123,7 @@ class Worker:
             def report(p, m, job=job):
                 job["progress"], job["message"] = p, m
 
+            keep_awake(True)
             try:
                 engine = self._load_engine()
                 st = self.store()
@@ -140,6 +141,7 @@ class Worker:
                 if book_id != "__voices__":
                     self._set_status(book_id, "error", str(e))
             finally:
+                keep_awake(False)
                 self.cancel_flag.discard(book_id)
                 self.current = None
 
@@ -153,6 +155,19 @@ class Worker:
             self.store().update_book(book_id, change, f"{status}: {book_id}")
         except Exception:
             pass
+
+
+def keep_awake(on: bool) -> None:
+    """Stop Windows from going to sleep while a book is converting."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if on else 0))
+    except Exception:
+        pass
 
 
 WORKER: Worker | None = None
